@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحدي المهارات الرقمية: البرمجة في سكراتش - الصف السادس</title>
+  <!-- استدعاء خط Tajawal و Cairo من Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              light: '#f4f6fb',
+              purple: '#7c3aed',
+              purpleDark: '#6d28d9',
+              indigo: '#4f46e5',
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -5px rgba(79, 70, 229, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04)',
+            glow: '0 8px 25px -4px rgba(124, 58, 237, 0.45)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(160deg, #f3f5fc 0%, #eef2ff 50%, #f5f3ff 100%);
+      min-height: 100vh;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* حركات ناعمة للانتقال بين الشاشات */
+    .fade-in {
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* تنسيق زر التدرج البنفسجي الرئيسي */
+    .btn-gradient {
+      background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #9333ea 100%);
+      transition: all 0.25s ease;
+    }
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -4px rgba(124, 58, 237, 0.55);
+    }
+    .btn-gradient:active {
+      transform: translateY(0);
+    }
+
+    /* تنسيق شريط التمرير */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="py-4 px-3 sm:py-8 sm:px-4 flex flex-col items-center justify-start">
+
+  <!-- الحاوية الرئيسية للتطبيق -->
+  <main class="w-full max-w-md sm:max-w-lg mx-auto space-y-4">
+
+    <!-- 1. الشريط العلوي (Header Card) -->
+    <header class="bg-white rounded-3xl p-4 shadow-soft border border-white/80 flex items-center justify-between gap-3">
+      <!-- أيقونة التطبيق على اليمين -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-2xl shadow-md shrink-0">
+          🧩
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">
+            تحدي المهارات الرقمية
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+            البرمجة في سكراتش • الصف السادس الابتدائي
+          </p>
+        </div>
+      </div>
+
+      <!-- زر الصوت على اليسار -->
+      <button
+        id="soundToggleBtn"
+        type="button"
+        aria-label="تشغيل أو كتم الصوت"
+        title="تشغيل / كتم المؤثرات الصوتية"
+        class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-indigo-50 border border-slate-200/80 flex items-center justify-center text-xl transition-all active:scale-95 shrink-0"
+      >
+        <span id="soundIcon">🔊</span>
+      </button>
+    </header>
+
+    <!-- صندوق تنبيه مخصص بديل عن alert() -->
+    <div id="toastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 transition-all">
+      <span id="toastIcon">⚠️</span>
+      <span id="toastText">رسالة تنبيه</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة الأولى: شاشة البداية (Start Screen)                 -->
+    <!-- ========================================================= -->
+    <section id="startScreen" class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-soft border border-white/80 fade-in">
+      <!-- أيقونة الصاروخ في المنتصف -->
+      <div class="flex justify-center mb-5">
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-50 via-indigo-50 to-purple-100 border border-indigo-100/80 flex items-center justify-center text-4xl shadow-inner">
+          🚀
+        </div>
+      </div>
+
+      <!-- العنوان الترحيبي -->
+      <h2 class="text-2xl sm:text-3xl font-black text-center text-slate-800 leading-snug mb-3">
+        أهلاً بكِ في تحدي الصف السادس!
+      </h2>
+
+      <!-- الوصف -->
+      <p class="text-center text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+        اختبري معلوماتك في <span class="font-bold text-indigo-600">وحدة البرمجة في سكراتش</span>
+        (<span class="font-bold text-purple-600">التكرارات في سكراتش، المعاملات الشرطية، برمجة العمليات الحسابية، والقرارات المركبة</span>).
+        يتم خلط الأسئلة والخيارات عشوائياً في كل محاولة!
+      </p>
+
+      <!-- شبكة المواضيع الأربعة (2×2 بألوان باستيل ناعمة) -->
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <!-- الموضوع 1 -->
+        <div class="rounded-2xl bg-sky-50/90 border border-sky-200/70 p-3.5 flex items-center justify-center text-center gap-2 transition-transform hover:scale-[1.02]">
+          <span class="text-lg">🔁</span>
+          <span class="text-xs sm:text-sm font-extrabold text-sky-800">التكرارات في سكراتش</span>
+        </div>
+
+        <!-- الموضوع 2 -->
+        <div class="rounded-2xl bg-emerald-50/90 border border-emerald-200/70 p-3.5 flex items-center justify-center text-center gap-2 transition-transform hover:scale-[1.02]">
+          <span class="text-lg">⚖️</span>
+          <span class="text-xs sm:text-sm font-extrabold text-emerald-800">المعاملات الشرطية</span>
+        </div>
+
+        <!-- الموضوع 3 -->
+        <div class="rounded-2xl bg-amber-50/90 border border-amber-200/70 p-3.5 flex items-center justify-center text-center gap-2 transition-transform hover:scale-[1.02]">
+          <span class="text-lg">🧮</span>
+          <span class="text-xs sm:text-sm font-extrabold text-amber-800">برمجة العمليات الحسابية</span>
+        </div>
+
+        <!-- الموضوع 4 -->
+        <div class="rounded-2xl bg-fuchsia-50/90 border border-fuchsia-200/70 p-3.5 flex items-center justify-center text-center gap-2 transition-transform hover:scale-[1.02]">
+          <span class="text-lg">🔀</span>
+          <span class="text-xs sm:text-sm font-extrabold text-fuchsia-800">القرارات المركبة</span>
+        </div>
+      </div>
+
+      <!-- نموذج بيانات الطالبة -->
+      <form id="startForm" class="space-y-4">
+        <div>
+          <label for="studentName" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+            الاسم <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="studentName"
+            type="text"
+            required
+            placeholder="اكتبي اسمك هنا..."
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3.5 text-slate-800 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none focus:bg-white focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 transition-all"
+          />
+        </div>
+
+        <div>
+          <label for="studentClass" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+            الفصل / الشعبة <span class="text-slate-400 font-semibold">(اختياري)</span>
+          </label>
+          <div class="relative">
+            <select
+              id="studentClass"
+              class="w-full appearance-none rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3.5 text-slate-700 text-sm sm:text-base font-bold focus:outline-none focus:bg-white focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 transition-all cursor-pointer"
+            >
+              <option value="">-- اختر الفصل --</option>
+              <option value="سادس / ١">سادس / ١</option>
+              <option value="سادس / ٢">سادس / ٢</option>
+              <option value="سادس / ٣">سادس / ٣</option>
+              <option value="سادس / ٤">سادس / ٤</option>
+              <option value="سادس / ٥">سادس / ٥</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-400">
+              ▼
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button
+            type="submit"
+            class="w-full btn-gradient text-white font-extrabold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-glow flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>ابدأ التحدي الآن (30 سؤالاً)</span>
+            <span>⚡</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة الثانية: شاشة الاختبار التفاعلية (Quiz Screen)       -->
+    <!-- ========================================================= -->
+    <section id="quizScreen" class="hidden space-y-4 fade-in">
+      <!-- بطاقة التقدم ومعلومات الطالبة -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-white/80">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 mb-2.5">
+          <div class="flex items-center gap-1.5 truncate max-w-[55%]">
+            <span class="text-purple-600">👩‍💻</span>
+            <span id="displayStudentName" class="truncate text-slate-800 font-extrabold">الطالبة</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-xl">
+              النقاط: <span id="currentScoreBadge">0</span>
+            </span>
+            <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-xl">
+              <span id="questionCounter">1</span> / 30
+            </span>
+          </div>
+        </div>
+
+        <!-- شريط التقدم المرئي -->
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5">
+          <div
+            id="progressBar"
+            class="h-full rounded-full bg-gradient-to-l from-purple-600 to-indigo-500 transition-all duration-500 ease-out"
+            style="width: 3.33%;"
+          ></div>
+        </div>
+      </div>
+
+      <!-- بطاقة السؤال والخيارات -->
+      <div id="questionCard" class="bg-white rounded-[2rem] p-5 sm:p-7 shadow-soft border border-white/80 pop-in">
+        <!-- وسم الدرس (Topic Badge) -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span id="topicBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-sky-50 text-sky-700 border border-sky-200">
+            🔁 التكرارات في سكراتش
+          </span>
+          <span class="text-xs font-bold text-slate-400">اختر الإجابة الصحيحة</span>
+        </div>
+
+        <!-- نص السؤال -->
+        <h3 id="questionText" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-relaxed mb-5">
+          نص السؤال يظهر هنا...
+        </h3>
+
+        <!-- حاوية الخيارات الأربعة -->
+        <div id="optionsContainer" class="space-y-3">
+          <!-- يتم حقن الخيارات برمجياً هنا -->
+        </div>
+
+        <!-- صندوق التغذية الراجعة والشرح التعليمي -->
+        <div id="feedbackBox" class="hidden mt-5 rounded-2xl p-4 border text-sm leading-relaxed transition-all">
+          <div class="flex items-start gap-2.5">
+            <span id="feedbackIcon" class="text-xl shrink-0 mt-0.5">💡</span>
+            <div>
+              <p id="feedbackTitle" class="font-extrabold mb-1">أحسنتِ! إجابة صحيحة</p>
+              <p id="feedbackExplanation" class="text-slate-700 font-medium"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- زر السؤال التالي -->
+        <div id="nextBtnContainer" class="hidden mt-5 pt-2">
+          <button
+            id="nextQuestionBtn"
+            type="button"
+            class="w-full btn-gradient text-white font-extrabold text-base py-3.5 px-6 rounded-2xl shadow-glow flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span id="nextBtnText">السؤال التالي</span>
+            <span>⬅️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة الثالثة: شاشة النتيجة والمراجعة النهائية            -->
+    <!-- ========================================================= -->
+    <section id="resultScreen" class="hidden space-y-4 fade-in">
+      <!-- بطاقة الملخص والدرجة -->
+      <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-soft border border-white/80 text-center">
+        <!-- النجوم والتقدير -->
+        <div id="starsContainer" class="text-3xl sm:text-4xl mb-3 tracking-widest">
+          ⭐⭐⭐
+        </div>
+
+        <h2 id="resultGreeting" class="text-2xl sm:text-3xl font-black text-slate-800 mb-1">
+          رائعة يا بطلة!
+        </h2>
+        <p id="resultStudentMeta" class="text-sm font-bold text-purple-600 mb-5">
+          الطالبة • الفصل
+        </p>
+
+        <!-- دائرة الدرجة النهائية -->
+        <div class="mx-auto w-36 h-36 rounded-full bg-gradient-to-br from-indigo-50 via-purple-50 to-fuchsia-50 border-4 border-purple-200 flex flex-col items-center justify-center shadow-inner mb-5">
+          <div class="text-3xl sm:text-4xl font-black text-purple-700">
+            <span id="finalScore">0</span><span class="text-lg text-slate-400 font-bold">/30</span>
+          </div>
+          <div id="finalPercentage" class="text-sm font-extrabold text-indigo-600 mt-1">
+            0%
+          </div>
+        </div>
+
+        <!-- شارة التقدير التشجيعي -->
+        <div id="gradeBadge" class="inline-block px-5 py-2 rounded-2xl bg-purple-100 text-purple-800 font-extrabold text-sm sm:text-base mb-6">
+          تقدير: ممتاز
+        </div>
+
+        <!-- إحصائية سريعة للصحيح والخطأ -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5">
+            <div class="text-2xl font-black text-emerald-600" id="correctCount">0</div>
+            <div class="text-xs sm:text-sm font-bold text-emerald-800">إجابات صحيحة ✅</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5">
+            <div class="text-2xl font-black text-rose-600" id="wrongCount">0</div>
+            <div class="text-xs sm:text-sm font-bold text-rose-800">إجابات خاطئة ❌</div>
+          </div>
+        </div>
+
+        <!-- تحليل الأداء حسب الدروس الأربعة -->
+        <div class="text-right bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 mb-6">
+          <h3 class="text-sm font-extrabold text-slate-800 mb-3 flex items-center gap-1.5">
+            <span>📊</span>
+            <span>تحليل الأداء في دروس الوحدة:</span>
+          </h3>
+          <div id="topicBreakdown" class="space-y-3">
+            <!-- يتم حقن شريط كل درس هنا -->
+          </div>
+        </div>
+
+        <!-- أزرار الإجراءات (إعادة المحاولة + نسخ النتيجة) -->
+        <div class="space-y-3">
+          <button
+            id="restartBtn"
+            type="button"
+            class="w-full btn-gradient text-white font-extrabold text-base py-4 px-6 rounded-2xl shadow-glow flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>إعادة التحدي بأسئلة مخلوطة</span>
+            <span>🔄</span>
+          </button>
+
+          <button
+            id="shareResultBtn"
+            type="button"
+            class="w-full bg-slate-100 hover:bg-slate-200/80 text-slate-800 font-extrabold text-sm sm:text-base py-3.5 px-6 rounded-2xl border border-slate-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>مشاركة / نسخ النتيجة</span>
+            <span>📋</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- قسم مراجعة الأسئلة والإجابات -->
+      <div class="bg-white rounded-[2rem] p-5 sm:p-7 shadow-soft border border-white/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+            <span>📝</span>
+            <span>مراجعة الأسئلة</span>
+          </h3>
+
+          <!-- أزرار تصفية المراجعة -->
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-extrabold">
+            <button
+              id="filterWrongBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-white text-purple-700 shadow-sm transition-all cursor-pointer"
+            >
+              الأخطاء فقط (<span id="wrongFilterCount">0</span>)
+            </button>
+            <button
+              id="filterAllBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer"
+            >
+              جميع الأسئلة (30)
+            </button>
+          </div>
+        </div>
+
+        <div id="reviewList" class="space-y-3.5">
+          <!-- يتم عرض بطاقات المراجعة هنا -->
+        </div>
+      </div>
+    </section>
+
+    <!-- تذييل الصفحة -->
+    <footer class="text-center text-xs sm:text-sm text-slate-400 font-bold pt-2 pb-6">
+      منهج المهارات الرقمية • الصف السادس الابتدائي
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. بنك الأسئلة الشامل لمنهج المهارات الرقمية - الصف السادس الابتدائي (30 سؤالاً)
+     *    موزعة بالتساوي على الدروس الأربعة:
+     *    - التكرارات في سكراتش (8 أسئلة)
+     *    - المعاملات الشرطية (8 أسئلة)
+     *    - برمجة العمليات الحسابية (7 أسئلة)
+     *    - القرارات المركبة (7 أسئلة)
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      // ---------------- الدرس الأول: التكرارات في سكراتش (8 أسئلة) ----------------
+      {
+        id: 1,
+        topic: "التكرارات في سكراتش",
+        badgeIcon: "🔁",
+        badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
+        question: "ما الفائدة الرئيسية من استخدام لبنات التكرار (Loops) في برنامج سكراتش؟",
+        options: [
+          "اختصار المقاطع البرمجية وتقليل عدد اللبنات المتكررة",
+          "تغيير لون خلفية المنصة تلقائياً فقط",
+          "إيقاف البرنامج عن العمل نهائياً",
+          "حذف جميع الكائنات من المشروع"
+        ],
+        correctIndex: 0,
+        explanation: "تساعد لبنات التكرار على تنفيذ مجموعة من الأوامر عدة مرات دون الحاجة إلى كتابتها وتكرارها يدوياً، مما يجعل البرنامج أقصر وأكثر تنظيماً."
+      },
+      {
+        id: 2,
+        topic: "التكرارات في سكراتش",
+        badgeIcon: "🔁",
+        badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
+        question: "أي لبنة برمجية تُستخدم لتكرار الأوامر بعدد محدد ومعروف مسبقاً من المرات؟",
+        options: [
+          "لبنة كرر [10] مرة (repeat)",
+          "لبنة كرر باستمرار (forever)",
+          "لبنة إذا... وإلا (if-else)",
+          "لبنة انتظر [1] ثانية (wait)"
+        ],
+        correctIndex: 0,
+        explanation: "لبنة (كرر [عدد] مرة) تُستخدم للتكرار المحدد عندما نعرف مسبقاً عدد مرات تنفيذ الأوامر بداخلها."
+      },
+      {
+        id: 3,
+        topic: "التكرارات في سكراتش",
+        badgeIcon: "🔁",
+        badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
+        question: "ما الفرق الأساسي بين لبنة (كرر باستمرار) ولبنة (كرر 10 مرة)؟",
+        options: [
+          "الأولى تستمر بلا توقف حتى الضغط على زر الإيقاف، والثانية تتوقف بعد 10 مرات",
+          "الأولى ترسم المربع فقط، والثانية ترسم الدائرة فقط",
+          "الأولى توجد في فئة الحركة، والثانية في فئة الصوت",
+          "لا يوجد أي فرق بينهما في التنفيذ"
+        ],
+        correctIndex: 0,
+        explanation: "لبنة (كرر باستمرار) تمثل تكراراً غير محدود يستمر طوال تشغيل المشروع، بينما (كرر 10 مرة) تكرار محدود ينتهي باكتمال العدد."
+      },
+      {
+        id: 4,
+        topic: "التكرارات في سكراتش",
+        badgeIcon: "🔁",
+        badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
+        question: "لرسم شكل مربع باستخدام القلم في سكراتش، كم مرة نكرر لبنتي (تحرك 100 خطوة) و(استدر 90 درجة)؟",
+        options: [
+          "4 مرات",
+          "3 مرات",
+          "6 مرات",
+          "8 مرات"
+        ],
+        correctIndex: 0,
+        explanation: "لأن للمربع 4 أضلاع متساوية و4 زوايا قائمة مقدار كل منها 90 درجة، فنحتاج إلى تكرار الخطوات 4 مرات."
+      },
+      {
+        id: 5,
+        topic: "التكرارات في سكراتش",
+        badgeIcon: "🔁",
+        badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
+        question: "متى تتوقف لبنة (كرر حتى ... repeat until) عن تنفيذ الأوامر بداخلها؟",
+        options: [
+          "عندما يتحقق الشرط الموجود بداخلها ويصبح صحيحاً",
+          "بعد مرور ثانيتين دائماً",
+          "عندما يكون الشرط خاطئاً دائماً",
+          "لا تتوقف أبداً حتى لو تحقق الشرط"
+        ],
+        correctIndex: 0,
+        explanation: "تستمر لبنة (كرر حتى) في تكرار الأوامر طالما الشرط غير متحقق، وتتوقف فور تحقق الشرط."
+      },
+      {
+        id: 6,
+        topic: "التكرارات في سكراتش",
+        badgeIcon: "🔁",
+        badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
+        question: "في أي فئة من فئات اللبنات في سكراتش توجد لبنات التكرار؟",
+        options: [
+          "التحكم (Control)",
+          "العمليات (Operators)",
+          "المظاهر (Looks)",
+          "الاستشعار (Sensing)"
+        ],
+        correctIndex: 0,
+        explanation: "توجد جميع لبنات التكرار والشرط في فئة (التحكم) ذات اللون البرتقالي."
+      },
+      {
+        id: 7,
+        topic: "التكرارات في سكراتش",
+        badgeIcon: "🔁",
+        badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
+        question: "إذا أردنا أن يتحرك الكائن باستمرار ويرتد إذا وصل إلى حافة المنصة دون توقف، فأي لبنة نستخدم؟",
+        options: [
+          "كرر باستمرار (forever)",
+          "كرر 1 مرة (repeat 1)",
+          "أوقف الكل (stop all)",
+          "قل السلام عليكم (say)"
+        ],
+        correctIndex: 0,
+        explanation: "الحركة المستمرة طوال اللعبة تتطلب وضع لبنات الحركة والارتداد داخل لبنة (كرر باستمرار)."
+      },
+      {
+        id: 8,
+        topic: "التكرارات في سكراتش",
+        badgeIcon: "🔁",
+        badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
+        question: "ماذا نسمي وضع لبنة تكرار داخل لبنة تكرار أخرى؟",
+        options: [
+          "التكرار المتداخل (Nested Loop)",
+          "المعامل المنطقي",
+          "المتغير النصي",
+          "الحدث العشوائي"
+        ],
+        correctIndex: 0,
+        explanation: "وضع حلقة تكرار داخل حلقة تكرار أخرى يُعرف بالتكرار المتداخل، ويُستخدم كثيراً في رسم الزخارف والأشكال الهندسية المركبة."
+      },
+
+      // ---------------- الدرس الثاني: المعاملات الشرطية (8 أسئلة) ----------------
+      {
+        id: 9,
+        topic: "المعاملات الشرطية",
+        badgeIcon: "⚖️",
+        badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        question: "ما وظيفة المعاملات الشرطية (Relational Operators) في البرمجة؟",
+        options: [
+          "مقارنة قيمتين معاً وتحديد العلاقة بينهما (أكبر، أصغر، يساوي)",
+          "تشغيل ملفات الصوت والموسيقى في الخلفية",
+          "تغيير حجم الكائن إلى الضعف تلقائياً",
+          "حفظ المشروع على جهاز الحاسب"
+        ],
+        correctIndex: 0,
+        explanation: "تُستخدم المعاملات الشرطية للمقارنة بين قيمتين أو متغيرين وإرجاع نتيجة منطقية بناءً على صحة المقارنة."
+      },
+      {
+        id: 10,
+        topic: "المعاملات الشرطية",
+        badgeIcon: "⚖️",
+        badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        question: "ما نوع النتيجة التي تُرجعها المعاملات الشرطية عند تنفيذها؟",
+        options: [
+          "قيمة منطقية: إما صواب (True) أو خطأ (False)",
+          "عدد عشري طويل دائماً",
+          "اسم الكائن الحالي في المنصة",
+          "لون خلفية المنصة"
+        ],
+        correctIndex: 0,
+        explanation: "أي عملية مقارنة باستخدام المعاملات الشرطية تكون نتيجتها دائماً إما (صواب / True) أو (خطأ / False)."
+      },
+      {
+        id: 11,
+        topic: "المعاملات الشرطية",
+        badgeIcon: "⚖️",
+        badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        question: "ما الشكل الهندسي للبنة المعامل الشرطي (مثل: [ ] > [ ]) في سكراتش؟",
+        options: [
+          "شكل سداسي مدبب الطرفين",
+          "شكل دائري تماماً",
+          "شكل مستطيل ذو نتوء علوي",
+          "شكل مثلث قائم الزاوية"
+        ],
+        correctIndex: 0,
+        explanation: "تتميز لبنات الشروط والمقارنة في سكراتش بشكلها السداسي المدبب حتى تتناسب مع الفتحات السداسية داخل لبنات (إذا) و(كرر حتى)."
+      },
+      {
+        id: 12,
+        topic: "المعاملات الشرطية",
+        badgeIcon: "⚖️",
+        badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        question: "إذا كانت قيمة المتغير (النقاط = 15)، فما نتيجة المعامل الشرطي: (النقاط > 20)؟",
+        options: [
+          "خطأ (False)",
+          "صواب (True)",
+          "15",
+          "35"
+        ],
+        correctIndex: 0,
+        explanation: "بما أن 15 ليست أكبر من 20، فإن نتيجة المقارنة تكون خطأ (False)."
+      },
+      {
+        id: 13,
+        topic: "المعاملات الشرطية",
+        badgeIcon: "⚖️",
+        badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        question: "أي من الرموز التالية يمثل معامل المقارنة (يساوي) في لبنات العمليات بسكراتش؟",
+        options: [
+          "=",
+          "<",
+          ">",
+          "+"
+        ],
+        correctIndex: 0,
+        explanation: "يُستخدم الرمز (=) لاختبار ما إذا كانت القيمة الأولى مساوية تماماً للقيمة الثانية."
+      },
+      {
+        id: 14,
+        topic: "المعاملات الشرطية",
+        badgeIcon: "⚖️",
+        badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        question: "في أي فئة توجد لبنات المعاملات الشرطية (أكبر من، أصغر من، يساوي)؟",
+        options: [
+          "العمليات (Operators) ذات اللون الأخضر",
+          "الحركة (Motion) ذات اللون الأزرق",
+          "الأحداث (Events) ذات اللون الأصفر",
+          "المتغيرات (Variables) ذات اللون البرتقالي الداكن"
+        ],
+        correctIndex: 0,
+        explanation: "تندرج جميع لبنات المقارنة والعمليات الحسابية والمنطقية تحت فئة (العمليات) الخضراء."
+      },
+      {
+        id: 15,
+        topic: "المعاملات الشرطية",
+        badgeIcon: "⚖️",
+        badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        question: "إذا أردنا فوز اللاعب عندما تصل نقاطه إلى 50 نقطة بالضبط، فأي شرط نضعه داخل لبنة (إذا)؟",
+        options: [
+          "النقاط = 50",
+          "النقاط < 50",
+          "النقاط + 50",
+          "النقاط - 50"
+        ],
+        correctIndex: 0,
+        explanation: "للتحقق من وصول النقاط إلى 50 تحديداً، نستخدم معامل المساواة (النقاط = 50)."
+      },
+      {
+        id: 16,
+        topic: "المعاملات الشرطية",
+        badgeIcon: "⚖️",
+        badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        question: "إذا كانت (الدرجة = 95)، فما نتيجة الشرط: (الدرجة > 90)؟",
+        options: [
+          "صواب (True)",
+          "خطأ (False)",
+          "90",
+          "5"
+        ],
+        correctIndex: 0,
+        explanation: "العدد 95 أكبر فعلاً من 90، لذا يُرجع المعامل الشرطي القيمة (صواب / True)."
+      },
+
+      // ---------------- الدرس الثالث: برمجة العمليات الحسابية (7 أسئلة) ----------------
+      {
+        id: 17,
+        topic: "برمجة العمليات الحسابية",
+        badgeIcon: "🧮",
+        badgeStyle: "bg-amber-50 text-amber-700 border-amber-200",
+        question: "أي رمز يُستخدم لتمثيل عملية الضرب في لبنات العمليات الحسابية في سكراتش؟",
+        options: [
+          "*",
+          "/",
+          "+",
+          "-"
+        ],
+        correctIndex: 0,
+        explanation: "في لغات البرمجة وسكراتش، يُستخدم رمز النجمة (*) لعملية الضرب بدلاً من حرف (x) حتى لا يختلط مع المتغيرات."
+      },
+      {
+        id: 18,
+        topic: "برمجة العمليات الحسابية",
+        badgeIcon: "🧮",
+        badgeStyle: "bg-amber-50 text-amber-700 border-amber-200",
+        question: "أي رمز يُستخدم لتمثيل عملية القسمة في سكراتش؟",
+        options: [
+          "/",
+          "*",
+          "%",
+          "#"
+        ],
+        correctIndex: 0,
+        explanation: "يُستخدم رمز الشرطة المائلة (/) لإجراء عملية القسمة بين عددين في سكراتش."
+      },
+      {
+        id: 19,
+        topic: "برمجة العمليات الحسابية",
+        badgeIcon: "🧮",
+        badgeStyle: "bg-amber-50 text-amber-700 border-amber-200",
+        question: "ما وظيفة لبنة (باقي قسمة [10] على [3] / mod) في سكراتش؟",
+        options: [
+          "إرجاع الباقي المتبقي من قسمة العدد الأول على الثاني وهو (1)",
+          "إرجاع ناتج جمع العددين وهو (13)",
+          "إرجاع ناتج ضرب العددين وهو (30)",
+          "تقريب العدد 10 إلى أقرب مئة"
+        ],
+        correctIndex: 0,
+        explanation: "عند قسمة 10 على 3 يكون الناتج 3 والباقي 1، ولبنة (mod) تُعطينا هذا الباقي وهو 1."
+      },
+      {
+        id: 20,
+        topic: "برمجة العمليات الحسابية",
+        badgeIcon: "🧮",
+        badgeStyle: "bg-amber-50 text-amber-700 border-amber-200",
+        question: "ما ناتج تنفيذ لبنة (تقريب [7.8] / round) في سكراتش؟",
+        options: [
+          "8",
+          "7",
+          "7.5",
+          "0"
+        ],
+        correctIndex: 0,
+        explanation: "لبنة (تقريب / round) تُقرب العدد العشري إلى أقرب عدد صحيح، وبما أن الجزء العشري (.8) أكبر من 0.5 فإن الناتج هو 8."
+      },
+      {
+        id: 21,
+        topic: "برمجة العمليات الحسابية",
+        badgeIcon: "🧮",
+        badgeStyle: "bg-amber-50 text-amber-700 border-amber-200",
+        question: "عند دمج أكثر من عملية حسابية في سكراتش مثل: (2 + (3 * 4))، أي عملية تُنفذ أولاً؟",
+        options: [
+          "عملية الضرب (3 * 4) داخل اللبنة الداخلية أولاً ثم الجمع",
+          "عملية الجمع أولاً ثم الضرب",
+          "تُنفذان معاً في نفس اللحظة",
+          "يتم تجاهل عملية الضرب"
+        ],
+        correctIndex: 0,
+        explanation: "في سكراتش تُنفذ اللبنة الداخلية أولاً (3 * 4 = 12)، ثم تُجمع مع 2 ليكون الناتج النهائي 14، وهو ما يتوافق مع أولوية العمليات الحسابية."
+      },
+      {
+        id: 22,
+        topic: "برمجة العمليات الحسابية",
+        badgeIcon: "🧮",
+        badgeStyle: "bg-amber-50 text-amber-700 border-amber-200",
+        question: "أي لبنة نستخدمها لتوليد رقم غير متوقع بين 1 و 10 في ألعاب المسابقات؟",
+        options: [
+          "اختر عدداً عشوائياً بين [1] و [10]",
+          "باقي قسمة [1] على [10]",
+          "اربط [1] مع [10]",
+          "طول [10]"
+        ],
+        correctIndex: 0,
+        explanation: "تُستخدم لبنة (اختر عدداً عشوائياً بين ... و ...) لإضافة عنصر التشويق واختيار أرقام عشوائية في الألعاب والاختبارات."
+      },
+      {
+        id: 23,
+        topic: "برمجة العمليات الحسابية",
+        badgeIcon: "🧮",
+        badgeStyle: "bg-amber-50 text-amber-700 border-amber-200",
+        question: "كيف يمكننا تخزين ناتج عملية حسابية (مثل: السعر * الكمية) لاستخدامه لاحقاً في البرنامج؟",
+        options: [
+          "حفظ الناتج داخل متغير (Variable) مثل (المجموع)",
+          "وضعه داخل لبنة استدر 15 درجة",
+          "وضعه داخل لبنة شغّل الصوت",
+          "لا يمكن تخزين نواتج العمليات الحسابية"
+        ],
+        correctIndex: 0,
+        explanation: "المتغيرات هي أماكن في الذاكرة نُخزن فيها البيانات ونواتج العمليات الحسابية لاستدعائها وعرضها لاحقاً."
+      },
+
+      // ---------------- الدرس الرابع: القرارات المركبة (7 أسئلة) ----------------
+      {
+        id: 24,
+        topic: "القرارات المركبة",
+        badgeIcon: "🔀",
+        badgeStyle: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
+        question: "ماذا يُقصد بالقرار المركب في البرمجة؟",
+        options: [
+          "اتخاذ قرار يعتمد على دمج شرطين أو أكثر باستخدام المعاملات المنطقية (و، أو، ليس)",
+          "تحريك كائنين في نفس الاتجاه فقط",
+          "تكرار الصوت ثلاث مرات متتالية",
+          "تغيير اسم المشروع إلى اللغة الإنجليزية"
+        ],
+        correctIndex: 0,
+        explanation: "يحدث القرار المركب عندما نحتاج إلى التحقق من أكثر من شرط في وقت واحد قبل تنفيذ الأوامر."
+      },
+      {
+        id: 25,
+        topic: "القرارات المركبة",
+        badgeIcon: "🔀",
+        badgeStyle: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
+        question: "متى تكون نتيجة المعامل المنطقي (و / AND) صحيحة (True)؟",
+        options: [
+          "فقط عندما يكون كلا الشرطين صحيحين معاً",
+          "عندما يكون أحد الشرطين فقط صحيحاً والآخر خاطئاً",
+          "عندما يكون كلا الشرطين خاطئين",
+          "تكون صحيحة دائماً في كل الحالات"
+        ],
+        correctIndex: 0,
+        explanation: "المعامل المنطقي (و / AND) يشترط تحقق جميع الشروط المرتبطة به معاً لكي تكون النتيجة النهائية صواباً."
+      },
+      {
+        id: 26,
+        topic: "القرارات المركبة",
+        badgeIcon: "🔀",
+        badgeStyle: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
+        question: "متى تكون نتيجة المعامل المنطقي (أو / OR) صحيحة (True)؟",
+        options: [
+          "إذا تحقق أحد الشرطين على الأقل (أو تحققا معاً)",
+          "فقط إذا كان كلا الشرطين خاطئين",
+          "لا تكون صحيحة أبداً",
+          "فقط إذا كان الشرط الأول خاطئاً والثاني خاطئاً"
+        ],
+        correctIndex: 0,
+        explanation: "يكفي في المعامل المنطقي (أو / OR) أن يكون شرط واحد على الأقل صحيحاً حتى تتحقق الجملة الشرطية."
+      },
+      {
+        id: 27,
+        topic: "القرارات المركبة",
+        badgeIcon: "🔀",
+        badgeStyle: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
+        question: "ما وظيفة المعامل المنطقي (ليس / NOT) في سكراتش؟",
+        options: [
+          "عكس القيمة المنطقية للشرط (تحويل الصواب إلى خطأ، والخطأ إلى صواب)",
+          "جمع عددين صحيحين معاً",
+          "مضاعفة سرعة الكائن مرتين",
+          "إخفاء جميع المتغيرات من المنصة"
+        ],
+        correctIndex: 0,
+        explanation: "يقوم معامل النفي (ليس / NOT) بعكس حالة الشرط؛ فإذا لم يكن الشرط متحققاً تصبح النتيجة صواباً."
+      },
+      {
+        id: 28,
+        topic: "القرارات المركبة",
+        badgeIcon: "🔀",
+        badgeStyle: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
+        question: "لفتح باب الكنز في لعبة، يجب أن يمتلك اللاعب (المفتاح = نعم) وأيضاً (النقاط > 100). أي معامل منطقي نستخدم؟",
+        options: [
+          "المعامل المنطقي (و / AND)",
+          "المعامل المنطقي (أو / OR)",
+          "المعامل المنطقي (ليس / NOT)",
+          "معامل القسمة (/)"
+        ],
+        correctIndex: 0,
+        explanation: "بما أن اللعبة تشترط توفر الأمرين معاً (امتلاك المفتاح وتجاوز 100 نقطة)، نستخدم المعامل (و / AND)."
+      },
+      {
+        id: 29,
+        topic: "القرارات المركبة",
+        badgeIcon: "🔀",
+        badgeStyle: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
+        question: "في لبنة (إذا... وإلا / if-else)، متى يتم تنفيذ الأوامر الموجودة في جزء (وإلا / else)؟",
+        options: [
+          "عندما تكون نتيجة الشرط خاطئة (False)",
+          "عندما تكون نتيجة الشرط صحيحة (True)",
+          "قبل فحص الشرط دائماً",
+          "لا يتم تنفيذها أبداً"
+        ],
+        correctIndex: 0,
+        explanation: "تُنفذ لبنة (إذا... وإلا) الأوامر الأولى عند تحقق الشرط، وتنتقل لتنفيذ أوامر (وإلا) عندما لا يتحقق الشرط."
+      },
+      {
+        id: 30,
+        topic: "القرارات المركبة",
+        badgeIcon: "🔀",
+        badgeStyle: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
+        question: "تنتهي اللعبة إذا (نفدت المحاولات) أو (انتهى الوقت). أي معامل منطقي يربط هذين الشرطين؟",
+        options: [
+          "المعامل المنطقي (أو / OR)",
+          "المعامل المنطقي (و / AND)",
+          "معامل الضرب (*)",
+          "معامل الطرح (-)"
+        ],
+        correctIndex: 0,
+        explanation: "لأن تحقق أي سبب منهما كافٍ لإنهاء اللعبة دون انتظار تحقق السبب الآخر، نستخدم المعامل المنطقي (أو / OR)."
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. محرك المؤثرات الصوتية باستخدام Web Audio API (يعمل بدون ملفات خارجية)
+     * ============================================================================
+     */
+    class SoundEffects {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.playClick();
+        }
+        return this.enabled;
+      }
+
+      playTone(freq, duration, type = 'sine', delay = 0, gainVal = 0.15) {
+        if (!this.enabled) return;
+        try {
+          this.initContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {
+          // تجاهل أي قيود متصفح على الصوت بصمت
+        }
+      }
+
+      playClick() {
+        this.playTone(520, 0.08, 'sine', 0, 0.1);
+      }
+
+      playStart() {
+        this.playTone(440, 0.12, 'triangle', 0, 0.14);
+        this.playTone(554.37, 0.12, 'triangle', 0.09, 0.14);
+        this.playTone(659.25, 0.2, 'triangle', 0.18, 0.16);
+      }
+
+      playCorrect() {
+        this.playTone(587.33, 0.12, 'sine', 0, 0.16);
+        this.playTone(880, 0.25, 'sine', 0.1, 0.18);
+      }
+
+      playWrong() {
+        this.playTone(260, 0.16, 'sawtooth', 0, 0.1);
+        this.playTone(210, 0.24, 'sawtooth', 0.12, 0.1);
+      }
+
+      playFinish() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 0.22, 'triangle', idx * 0.11, 0.16);
+        });
+      }
+    }
+
+    const sfx = new SoundEffects();
+
+    /**
+     * ============================================================================
+     * 3. حالة التطبيق والمتغيرات العامة (Application State)
+     * ============================================================================
+     */
+    const state = {
+      studentName: "",
+      studentClass: "",
+      quizQuestions: [],
+      currentIndex: 0,
+      score: 0,
+      answeredCurrent: false,
+      history: [], // لتخزين إجابات الطالبة للمراجعة النهائية
+      reviewFilter: "wrong" // 'wrong' أو 'all'
+    };
+
+    // عناصر الواجهة
+    const el = {
+      soundToggleBtn: document.getElementById("soundToggleBtn"),
+      soundIcon: document.getElementById("soundIcon"),
+      toastBox: document.getElementById("toastBox"),
+      toastIcon: document.getElementById("toastIcon"),
+      toastText: document.getElementById("toastText"),
+
+      startScreen: document.getElementById("startScreen"),
+      startForm: document.getElementById("startForm"),
+      studentNameInput: document.getElementById("studentName"),
+      studentClassSelect: document.getElementById("studentClass"),
+
+      quizScreen: document.getElementById("quizScreen"),
+      displayStudentName: document.getElementById("displayStudentName"),
+      currentScoreBadge: document.getElementById("currentScoreBadge"),
+      questionCounter: document.getElementById("questionCounter"),
+      progressBar: document.getElementById("progressBar"),
+      questionCard: document.getElementById("questionCard"),
+      topicBadge: document.getElementById("topicBadge"),
+      questionText: document.getElementById("questionText"),
+      optionsContainer: document.getElementById("optionsContainer"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      feedbackIcon: document.getElementById("feedbackIcon"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackExplanation: document.getElementById("feedbackExplanation"),
+      nextBtnContainer: document.getElementById("nextBtnContainer"),
+      nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+      nextBtnText: document.getElementById("nextBtnText"),
+
+      resultScreen: document.getElementById("resultScreen"),
+      starsContainer: document.getElementById("starsContainer"),
+      resultGreeting: document.getElementById("resultGreeting"),
+      resultStudentMeta: document.getElementById("resultStudentMeta"),
+      finalScore: document.getElementById("finalScore"),
+      finalPercentage: document.getElementById("finalPercentage"),
+      gradeBadge: document.getElementById("gradeBadge"),
+      correctCount: document.getElementById("correctCount"),
+      wrongCount: document.getElementById("wrongCount"),
+      topicBreakdown: document.getElementById("topicBreakdown"),
+      restartBtn: document.getElementById("restartBtn"),
+      shareResultBtn: document.getElementById("shareResultBtn"),
+      filterWrongBtn: document.getElementById("filterWrongBtn"),
+      filterAllBtn: document.getElementById("filterAllBtn"),
+      wrongFilterCount: document.getElementById("wrongFilterCount"),
+      reviewList: document.getElementById("reviewList"),
+    };
+
+    /**
+     * ============================================================================
+     * 4. دوال مساعدة (Helper Functions)
+     * ============================================================================
+     */
+
+    // خوارزمية Fisher-Yates لخلط المصفوفات عشوائياً بدقة
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // إظهار إشعار لطيف بدلاً من alert()
+    let toastTimeout;
+    function showToast(message, icon = "ℹ️") {
+      clearTimeout(toastTimeout);
+      el.toastText.textContent = message;
+      el.toastIcon.textContent = icon;
+      el.toastBox.classList.remove("hidden");
+      toastTimeout = setTimeout(() => {
+        el.toastBox.classList.add("hidden");
+      }, 2800);
+    }
+
+    // تجهيز الأسئلة مع خلط ترتيب الأسئلة وترتيب الخيارات الأربعة لكل سؤال
+    function prepareShuffledQuiz() {
+      const shuffledQuestions = shuffleArray(QUESTION_BANK);
+      return shuffledQuestions.map((q) => {
+        const indexedOptions = q.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === q.correctIndex,
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+        return {
+          ...q,
+          shuffledOptions,
+        };
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 5. منطق الاختبار والتنقل بين الشاشات
+     * ============================================================================
+     */
+
+    // زر الصوت
+    el.soundToggleBtn.addEventListener("click", () => {
+      const isEnabled = sfx.toggle();
+      el.soundIcon.textContent = isEnabled ? "🔊" : "🔇";
+      showToast(isEnabled ? "تم تفعيل المؤثرات الصوتية" : "تم كتم الصوت", isEnabled ? "🔊" : "🔇");
+    });
+
+    // بدء التحدي عند إرسال نموذج البداية
+    el.startForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameVal = el.studentNameInput.value.trim();
+      if (!nameVal) {
+        showToast("فضلاً اكتبي اسمك أولاً لبدء التحدي!", "✍️");
+        el.studentNameInput.focus();
+        return;
+      }
+
+      state.studentName = nameVal;
+      state.studentClass = el.studentClassSelect.value;
+      startNewQuiz();
+    });
+
+    function startNewQuiz() {
+      sfx.playStart();
+      state.quizQuestions = prepareShuffledQuiz();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.answeredCurrent = false;
+      state.history = [];
+
+      // تحديث بيانات الطالبة في شاشة الاختبار
+      el.displayStudentName.textContent = state.studentClass
+        ? `${state.studentName} (${state.studentClass})`
+        : state.studentName;
+      el.currentScoreBadge.textContent = "0";
+
+      // التبديل إلى شاشة الاختبار
+      el.startScreen.classList.add("hidden");
+      el.resultScreen.classList.add("hidden");
+      el.quizScreen.classList.remove("hidden");
+
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCurrentQuestion() {
+      state.answeredCurrent = false;
+      const total = state.quizQuestions.length;
+      const currentQ = state.quizQuestions[state.currentIndex];
+
+      // تحديث العداد وشريط التقدم
+      el.questionCounter.textContent = state.currentIndex + 1;
+      const progressPercent = ((state.currentIndex + 1) / total) * 100;
+      el.progressBar.style.width = `${progressPercent}%`;
+
+      // إعادة تشغيل حركة البطاقة
+      el.questionCard.classList.remove("pop-in");
+      void el.questionCard.offsetWidth;
+      el.questionCard.classList.add("pop-in");
+
+      // عرض وسم الدرس ونص السؤال
+      el.topicBadge.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border ${currentQ.badgeStyle}`;
+      el.topicBadge.innerHTML = `<span>${currentQ.badgeIcon}</span><span>${currentQ.topic}</span>`;
+      el.questionText.textContent = currentQ.question;
+
+      // إخفاء التغذية الراجعة وزر التالي
+      el.feedbackBox.classList.add("hidden");
+      el.nextBtnContainer.classList.add("hidden");
+
+      // بناء أزرار الخيارات الأربعة
+      const letters = ["أ", "ب", "ج", "د"];
+      el.optionsContainer.innerHTML = "";
+
+      currentQ.shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "option-btn w-full text-right p-4 rounded-2xl border-2 border-slate-200/90 bg-slate-50/50 hover:bg-indigo-50/60 hover:border-indigo-300 transition-all flex items-center gap-3 group cursor-pointer active:scale-[0.99]";
+        btn.innerHTML = `
+          <span class="option-letter w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 group-hover:border-indigo-400 group-hover:text-indigo-700 transition-colors">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base font-bold text-slate-800 leading-snug flex-1">
+            ${opt.text}
+          </span>
+          <span class="option-status text-lg shrink-0 hidden"></span>
+        `;
+
+        btn.addEventListener("click", () => handleAnswerSelection(idx, btn));
+        el.optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswerSelection(selectedIdx, selectedBtn) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      const currentQ = state.quizQuestions[state.currentIndex];
+      const chosenOption = currentQ.shuffledOptions[selectedIdx];
+      const correctOption = currentQ.shuffledOptions.find((o) => o.isCorrect);
+      const isCorrect = chosenOption.isCorrect;
+
+      // تحديث النقاط
+      if (isCorrect) {
+        state.score += 1;
+        el.currentScoreBadge.textContent = state.score;
+        sfx.playCorrect();
+      } else {
+        sfx.playWrong();
+      }
+
+      // حفظ السجل للمراجعة النهائية
+      state.history.push({
+        question: currentQ.question,
+        topic: currentQ.topic,
+        badgeIcon: currentQ.badgeIcon,
+        badgeStyle: currentQ.badgeStyle,
+        userAnswer: chosenOption.text,
+        correctAnswer: correctOption.text,
+        isCorrect: isCorrect,
+        explanation: currentQ.explanation,
+      });
+
+      // تلوين الخيارات وتعطيل النقر الإضافي
+      const allBtns = el.optionsContainer.querySelectorAll(".option-btn");
+      allBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:bg-indigo-50/60", "hover:border-indigo-300", "cursor-pointer");
+        const optData = currentQ.shuffledOptions[idx];
+        const letterSpan = btn.querySelector(".option-letter");
+        const statusSpan = btn.querySelector(".option-status");
+
+        if (optData.isCorrect) {
+          btn.classList.remove("border-slate-200/90", "bg-slate-50/50");
+          btn.classList.add("border-emerald-500", "bg-emerald-50/90");
+          letterSpan.classList.remove("bg-white", "text-slate-700", "border-slate-200");
+          letterSpan.classList.add("bg-emerald-500", "text-white", "border-emerald-500");
+          statusSpan.textContent = "✅";
+          statusSpan.classList.remove("hidden");
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove("border-slate-200/90", "bg-slate-50/50");
+          btn.classList.add("border-rose-500", "bg-rose-50/90");
+          letterSpan.classList.remove("bg-white", "text-slate-700", "border-slate-200");
+          letterSpan.classList.add("bg-rose-500", "text-white", "border-rose-500");
+          statusSpan.textContent = "❌";
+          statusSpan.classList.remove("hidden");
+        } else {
+          btn.classList.add("opacity-60");
+        }
+      });
+
+      // عرض صندوق التغذية الراجعة والشرح التعليمي
+      el.feedbackBox.classList.remove(
+        "hidden",
+        "bg-emerald-50",
+        "border-emerald-200",
+        "bg-rose-50",
+        "border-rose-200"
+      );
+
+      if (isCorrect) {
+        el.feedbackBox.classList.add("bg-emerald-50", "border-emerald-200");
+        el.feedbackIcon.textContent = "🌟";
+        el.feedbackTitle.textContent = "أحسنتِ! إجابة صحيحة";
+        el.feedbackTitle.className = "font-extrabold mb-1 text-emerald-800";
+      } else {
+        el.feedbackBox.classList.add("bg-rose-50", "border-rose-200");
+        el.feedbackIcon.textContent = "💡";
+        el.feedbackTitle.textContent = "إجابة غير صحيحة — تعلّمي السبب:";
+        el.feedbackTitle.className = "font-extrabold mb-1 text-rose-800";
+      }
+      el.feedbackExplanation.textContent = currentQ.explanation;
+
+      // إظهار زر التالي أو إنهاء الاختبار
+      const isLast = state.currentIndex === state.quizQuestions.length - 1;
+      el.nextBtnText.textContent = isLast ? "عرض النتيجة النهائية" : "السؤال التالي";
+      el.nextBtnContainer.classList.remove("hidden");
+    }
+
+    el.nextQuestionBtn.addEventListener("click", () => {
+      sfx.playClick();
+      if (state.currentIndex < state.quizQuestions.length - 1) {
+        state.currentIndex += 1;
+        renderCurrentQuestion();
+      } else {
+        showResultsScreen();
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 6. شاشة النتائج وتحليل الأداء والمراجعة النهائية
+     * ============================================================================
+     */
+    function showResultsScreen() {
+      sfx.playFinish();
+      el.quizScreen.classList.add("hidden");
+      el.resultScreen.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      const total = state.quizQuestions.length;
+      const correct = state.score;
+      const wrong = total - correct;
+      const percentage = Math.round((correct / total) * 100);
+
+      // تحديد النجوم وعبارات التشجيع
+      let stars = "⭐⭐⭐";
+      let greeting = `مبدعة ومتميزة يا ${state.studentName}!`;
+      let gradeText = "التقدير: ممتاز مرتفع (نجمة البرمجة) 🏆";
+      let badgeColor = "bg-emerald-100 text-emerald-800";
+
+      if (percentage >= 90) {
+        stars = "⭐⭐⭐";
+        greeting = `أسطورة البرمجة يا ${state.studentName}!`;
+        gradeText = "التقدير: ممتاز مرتفع 🏆";
+        badgeColor = "bg-emerald-100 text-emerald-800";
+      } else if (percentage >= 75) {
+        stars = "⭐⭐⭐";
+        greeting = `أداء رائع جداً يا ${state.studentName}!`;
+        gradeText = "التقدير: جيد جداً 🌟";
+        badgeColor = "bg-indigo-100 text-indigo-800";
+      } else if (percentage >= 60) {
+        stars = "⭐⭐";
+        greeting = `أحسنتِ المحاولة يا ${state.studentName}!`;
+        gradeText = "التقدير: جيد 👍";
+        badgeColor = "bg-amber-100 text-amber-800";
+      } else {
+        stars = "⭐";
+        greeting = `بداية موفقة يا ${state.studentName}، راجعي الأخطاء وحاولي مجدداً!`;
+        gradeText = "تحتاجين إلى مراجعة الدروس 💪";
+        badgeColor = "bg-rose-100 text-rose-800";
+      }
+
+      el.starsContainer.textContent = stars;
+      el.resultGreeting.textContent = greeting;
+      el.resultStudentMeta.textContent = state.studentClass
+        ? `الطالبة: ${state.studentName}  •  الفصل: ${state.studentClass}`
+        : `الطالبة: ${state.studentName}`;
+
+      el.finalScore.textContent = correct;
+      el.finalPercentage.textContent = `${percentage}%`;
+      el.gradeBadge.textContent = gradeText;
+      el.gradeBadge.className = `inline-block px-5 py-2 rounded-2xl font-extrabold text-sm sm:text-base mb-6 ${badgeColor}`;
+
+      el.correctCount.textContent = correct;
+      el.wrongCount.textContent = wrong;
+      el.wrongFilterCount.textContent = wrong;
+
+      // بناء تحليل الأداء لكل درس من الدروس الأربعة
+      renderTopicBreakdown();
+
+      // ضبط التصفية الافتراضية للمراجعة (الأخطاء إن وجدت، وإلا جميع الأسئلة)
+      state.reviewFilter = wrong > 0 ? "wrong" : "all";
+      updateReviewFilterButtons();
+      renderReviewList();
+    }
+
+    function renderTopicBreakdown() {
+      const topicsMeta = [
+        { name: "التكرارات في سكراتش", icon: "🔁", barColor: "bg-sky-500" },
+        { name: "المعاملات الشرطية", icon: "⚖️", barColor: "bg-emerald-500" },
+        { name: "برمجة العمليات الحسابية", icon: "🧮", barColor: "bg-amber-500" },
+        { name: "القرارات المركبة", icon: "🔀", barColor: "bg-fuchsia-500" },
+      ];
+
+      el.topicBreakdown.innerHTML = "";
+
+      topicsMeta.forEach((t) => {
+        const items = state.history.filter((h) => h.topic === t.name);
+        const totalInTopic = items.length;
+        const correctInTopic = items.filter((h) => h.isCorrect).length;
+        const pct = totalInTopic > 0 ? Math.round((correctInTopic / totalInTopic) * 100) : 0;
+
+        const row = document.createElement("div");
+        row.className = "space-y-1";
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-extrabold text-slate-700">
+            <span>${t.icon} ${t.name}</span>
+            <span class="text-slate-500">${correctInTopic} من ${totalInTopic} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+            <div class="h-full ${t.barColor} rounded-full transition-all duration-700" style="width: ${pct}%"></div>
+          </div>
+        `;
+        el.topicBreakdown.appendChild(row);
+      });
+    }
+
+    function updateReviewFilterButtons() {
+      if (state.reviewFilter === "wrong") {
+        el.filterWrongBtn.className =
+          "px-3 py-1.5 rounded-lg bg-white text-purple-700 shadow-sm transition-all cursor-pointer";
+        el.filterAllBtn.className =
+          "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+      } else {
+        el.filterAllBtn.className =
+          "px-3 py-1.5 rounded-lg bg-white text-purple-700 shadow-sm transition-all cursor-pointer";
+        el.filterWrongBtn.className =
+          "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+      }
+    }
+
+    el.filterWrongBtn.addEventListener("click", () => {
+      sfx.playClick();
+      state.reviewFilter = "wrong";
+      updateReviewFilterButtons();
+      renderReviewList();
+    });
+
+    el.filterAllBtn.addEventListener("click", () => {
+      sfx.playClick();
+      state.reviewFilter = "all";
+      updateReviewFilterButtons();
+      renderReviewList();
+    });
+
+    function renderReviewList() {
+      const itemsToShow =
+        state.reviewFilter === "wrong"
+          ? state.history.filter((h) => !h.isCorrect)
+          : state.history;
+
+      el.reviewList.innerHTML = "";
+
+      if (itemsToShow.length === 0) {
+        el.reviewList.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+            <div class="text-3xl mb-2">🎉</div>
+            <p class="font-extrabold text-emerald-800 text-sm sm:text-base">
+              لا توجد أي أخطاء! لقد أجبتِ على جميع الأسئلة الثلاثين بشكل صحيح!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      itemsToShow.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = `rounded-2xl p-4 border ${
+          item.isCorrect
+            ? "bg-emerald-50/40 border-emerald-200/80"
+            : "bg-rose-50/40 border-rose-200/80"
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${item.badgeStyle}">
+              ${item.badgeIcon} ${item.topic}
+            </span>
+            <span class="text-xs font-extrabold ${
+              item.isCorrect ? "text-emerald-700" : "text-rose-700"
+            }">
+              ${item.isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة"}
+            </span>
+          </div>
+
+          <p class="text-sm font-extrabold text-slate-800 leading-relaxed mb-2.5">
+            ${index + 1}. ${item.question}
+          </p>
+
+          <div class="space-y-1.5 text-xs font-bold">
+            <div class="${
+              item.isCorrect ? "text-emerald-700" : "text-rose-700"
+            }">
+              إجابتكِ: <span class="underline">${item.userAnswer}</span>
+            </div>
+            ${
+              !item.isCorrect
+                ? `<div class="text-emerald-700">الإجابة الصحيحة: <span class="font-extrabold">${item.correctAnswer}</span></div>`
+                : ""
+            }
+            <div class="mt-2 pt-2 border-t border-slate-200/70 text-slate-600 font-medium leading-relaxed">
+              💡 ${item.explanation}
+            </div>
+          </div>
+        `;
+
+        el.reviewList.appendChild(card);
+      });
+    }
+
+    // زر إعادة التحدي بأسئلة مخلوطة
+    el.restartBtn.addEventListener("click", () => {
+      startNewQuiz();
+    });
+
+    // زر نسخ النتيجة لمشاركتها مع المعلمة
+    el.shareResultBtn.addEventListener("click", () => {
+      sfx.playClick();
+      const total = state.quizQuestions.length;
+      const pct = Math.round((state.score / total) * 100);
+      const classText = state.studentClass ? ` (${state.studentClass})` : "";
+      const summaryText =
+        `🏆 نتيجة تحدي المهارات الرقمية - الصف السادس الابتدائي\n` +
+        `👩‍💻 الطالبة: ${state.studentName}${classText}\n` +
+        `📊 الدرجة: ${state.score} من ${total} (${pct}%)\n` +
+        `🧩 الوحدة: البرمجة في سكراتش`;
+
+      // استخدام textarea و execCommand لضمان العمل في جميع المتصفحات والإطارات
+      const tempTextArea = document.createElement("textarea");
+      tempTextArea.value = summaryText;
+      tempTextArea.style.position = "fixed";
+      tempTextArea.style.opacity = "0";
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("تم نسخ النتيجة بنجاح! يمكنكِ لصقها وإرسالها للمعلمة", "📋");
+      } catch (err) {
+        showToast("تعذر النسخ التلقائي، يمكنكِ تصوير الشاشة", "📸");
+      }
+      document.body.removeChild(tempTextArea);
+    });
+  </script>
+</body>
+</html>
